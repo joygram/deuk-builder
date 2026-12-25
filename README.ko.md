@@ -18,6 +18,12 @@
 
 ## 설치하고 첫 작업 실행하기
 
+GitHub Releases에서 한 줄로 설치하기
+
+```sh
+npm install -g https://github.com/joygram/deuk-builder/releases/download/v1.1.0/deuk-builder-1.1.0.tgz
+```
+
 [npm 패키지](https://github.com/joygram/deuk-builder/releases/download/v1.1.0/deuk-builder-1.1.0.tgz)를 내려받아 `npm install -g ./deuk-builder-1.1.0.tgz`로 설치하거나 아래 순서로 소스에서 설치하세요.
 
 Git, npm, Node.js 20.12 이상이 필요해요. 쓰기 가능한 폴더에서 시작하세요.
@@ -124,6 +130,17 @@ dbuilder run web linux_a linux_b
 ## 개발
 
 `node --test`와 `node examples/local-demo.mjs`를 실행하세요. 워커 변경을 커밋한 후 `node export-godot.mjs ../godot-enhanced`로 고정본을 갱신하고 같은 명령에 `--check`를 추가해 확인하세요. Godot 쪽에 고정본을 커밋하세요.
+
+## DeukLab 자매 프로젝트
+
+| 프로젝트 | 활용 방법 |
+| --- | --- |
+| [Agent Flow · DeukAgentFlow](https://github.com/joygram/DeukAgentFlow) | AI 코딩 에이전트의 작업 범위와 검증 기준을 티켓으로 관리해요. 빌드에 사용한 워커, 작업 번호, 검증 결과를 티켓에 남길 수 있어요. |
+| [DeukPack · 득팩](https://github.com/joygram/DeukPack) | 하나의 스키마로 여러 언어의 데이터 타입을 생성해요. 선택 기능인 Linux 컴파일 검사에서 득빌더의 머신 목록을 사용해요. |
+| [DeukOffice · 득오피스 VS Code 확장 (VSIX)](https://marketplace.visualstudio.com/items?itemName=deuklab.deukoffice-offline) | VS Code에서 HWP·HWPX 한글 문서, DOCX, XLSX, PPTX를 오프라인으로 편집해요. 확장 ID는 `deuklab.deukoffice-offline`이에요. |
+| [Godot Enhanced (GE) · 고도 인핸스드](https://github.com/joygram/godot-enhanced) | Godot 엔진과 C# WebAssembly 내보내기 템플릿을 여러 머신에서 분산 빌드하는 실제 연동 사례예요. |
+
+Agent Flow와 득오피스는 필요할 때 함께 사용하는 별도 도구예요. 득빌더만 설치해도 빌드를 실행할 수 있어요.
 
 ## AI와 함께 만든 프로젝트
 

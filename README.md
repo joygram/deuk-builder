@@ -18,6 +18,12 @@ With the [DeukBuilder skill](skills/deuk-builder/SKILL.md), a coding agent can i
 
 ## Install and try it
 
+Quick install from GitHub Releases
+
+```sh
+npm install -g https://github.com/joygram/deuk-builder/releases/download/v1.1.0/deuk-builder-1.1.0.tgz
+```
+
 Download the [npm package](https://github.com/joygram/deuk-builder/releases/download/v1.1.0/deuk-builder-1.1.0.tgz) and run `npm install -g ./deuk-builder-1.1.0.tgz`, or build the package from source below.
 
 Use Git, npm and Node.js 20.12+ in a writable checkout.
@@ -137,6 +143,17 @@ Only use dedicated accounts and trusted code on a private encrypted network. The
 ## Development
 
 Run `node --test` and `node examples/local-demo.mjs`. To update Godot's pinned snapshot, commit the worker changes, run `node export-godot.mjs ../godot-enhanced`, then repeat with `--check` and commit the snapshot in Godot. The integration owns SDK provisioning, template builds and release policy.
+
+## Related projects from DeukLab
+
+| Project | When to use it |
+| --- | --- |
+| [Agent Flow · DeukAgentFlow](https://github.com/joygram/DeukAgentFlow) | Give AI coding agents a ticket, scope and verification checklist. Record the worker job IDs and build results in the ticket. |
+| [DeukPack](https://github.com/joygram/DeukPack) | Generate typed data contracts from one schema and check generated code across languages. Its optional Linux compile gate uses the worker registry. |
+| [DeukOffice · VS Code extension (VSIX)](https://marketplace.visualstudio.com/items?itemName=deuklab.deukoffice-offline) | Edit HWP, HWPX, DOCX, XLSX and PPTX documents offline in VS Code. Extension ID `deuklab.deukoffice-offline`. |
+| [Godot Enhanced (GE)](https://github.com/joygram/godot-enhanced) | See a working distributed build integration for Godot, C#, WebAssembly and export templates. |
+
+Agent Flow and DeukOffice are companion tools. Neither is required for a build.
 
 ## Built with AI
 
