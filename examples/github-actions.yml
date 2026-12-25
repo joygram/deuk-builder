@@ -1,0 +1,48 @@
+# Copy this file to .github/workflows/ in a trusted Godot Enhanced repository.
+# Dedicated Linux runner with Node 20.12+, Python 3, two preconfigured Godot workers.
+name: Distributed Godot web templates
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deuk-builder-web
+  cancel-in-progress: false
+jobs:
+  templates:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, deuk-builder]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build and verify both variants on separate workers
+        shell: bash
+        run: |
+          set -euo pipefail
+          client=misc/scripts/remote_build.mjs
+          pool=$(node "$client" linux --idle)
+          read -r first second < <(python3 -c 'import json,sys; print(*json.loads(sys.argv[1])[:2])' "$pool")
+          [[ -n "$first" && -n "$second" && "$first" != "$second" ]]
+          mkdir verified
+          build() {
+            local host=$1 target=$2
+            local file="bin/remote/$host/godot.web.$target.wasm32.mono.zip"
+            [[ ! -e "$file" ]] || return 1
+            node "$client" "$host" --pin --commit "$GITHUB_SHA" --wait platform=linuxbsd arch=x86_64 target=editor module_mono_enabled=yes accesskit=no debug_symbols=no --test dotnet-glue || return 1
+            node "$client" "$host" --pin --commit "$GITHUB_SHA" --wait platform=web "target=$target" module_mono_enabled=yes module_sqlite_enabled=yes optimize=speed lto=thin ccflags=-DNDEBUG linkflags=-sMALLOC=mimalloc --test dotnet-template || return 1
+            python3 -c 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); sys.exit(0 if z.testzip() is None and sys.argv[2].encode() in z.read("godot.wasm") and z.read("godot.js") else 1)' "$file" "$GITHUB_SHA" || return 1
+            cp "$file" verified/
+          }
+          build "$first" template_release & release=$!
+          build "$second" template_debug & debug=$!
+          failed=0
+          wait "$release" || failed=1
+          wait "$debug" || failed=1
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-templates-${{ github.sha }}
+          path: verified/*.zip
+          if-no-files-found: error

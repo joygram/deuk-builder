@@ -1,0 +1,5 @@
+bin/
+.env*
+agent.env
+agents.json
+node_modules/

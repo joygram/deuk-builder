@@ -1,0 +1,32 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { mkdtempSync, rmSync, mkdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { randomUUID } from "node:crypto";
+import { serve } from "./server.mjs";
+
+test("worker authenticates, serializes builds and persists results", async t => {
+	mkdirSync("bin", { recursive: true });
+	const root = resolve(mkdtempSync("bin/worker-"));
+	const token = randomUUID();
+	Object.assign(process.env, { BUILD_AGENT_TOKEN: token, BUILD_AGENT_HOST: "127.0.0.1", BUILD_AGENT_PORT: "0", BUILD_AGENT_MIRROR: root });
+	let finish;
+	const server = serve({ root, build: ({ job }) => new Promise(done => { finish = () => done({ job, code: 0, files: [] }); }) });
+	t.after(() => { finish?.(); server.close(); rmSync(root, { recursive: true, force: true }); });
+	await once(server, "listening");
+	const base = "http://127.0.0.1:" + server.address().port;
+	const request = (path, method = "GET") => fetch(base + path, { method, headers: { authorization: "Bearer " + token }, signal: AbortSignal.timeout(5000) });
+	assert.equal((await fetch(base + "/info")).status, 401);
+	assert.equal((await request("/info").then(r => r.json())).agent, "deuk-build-agent");
+	const first = request("/build", "POST");
+	for (let i = 0; !finish && i < 100; i++) await new Promise(r => setTimeout(r, 10));
+	assert.ok(finish);
+	assert.equal((await request("/build", "POST")).status, 409);
+	assert.equal((await request("/exec", "POST")).status, 409);
+	finish();
+	const result = JSON.parse((await (await first).text()).split("@@FILES ")[1]);
+	assert.equal(result.code, 0);
+	assert.deepEqual(await request("/result/" + result.job).then(r => r.json()), result);
+	assert.equal(await request("/status").then(r => r.text()), "idle");
+});

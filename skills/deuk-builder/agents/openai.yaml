@@ -1,0 +1,6 @@
+interface:
+  display_name: "DeukBuilder"
+  short_description: "Inspect build workers and verify remote project jobs"
+  default_prompt: "Use $deuk-builder to check available workers and verify the requested build."
+  icon_small: "./assets/deuki.png"
+  icon_large: "./assets/deuki.png"
