@@ -1,0 +1,51 @@
+name: Publish to npm
+
+# npm trusted publisher: GitHub Actions, joygram/deuk-builder, publish.yml.
+# Do not store npm access tokens in this repository.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Check the package without publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.17.0'
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@11.5.1
+      - name: Check the package name and version tag
+        run: |
+          test "$(node -p "require('./package.json').name")" = deuk-builder
+          version="v$(node -p "require('./package.json').version")"
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "$version" ]]; then
+            echo "Expected $version, got $GITHUB_REF_NAME"
+            exit 1
+          fi
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: node cli.mjs demo
+      - name: Validate npm package
+        run: npm publish --dry-run --access public --ignore-scripts
+      - name: Publish using npm trusted publishing
+        if: github.event_name == 'push' || !inputs.dry_run
+        run: npm publish --access public --ignore-scripts
