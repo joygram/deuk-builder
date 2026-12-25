@@ -1,6 +1,6 @@
 {
   "name": "deuk-builder",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Distribute build jobs across trusted machines from a CLI, coding agent or self-hosted runner",
   "homepage": "https://github.com/joygram/deuk-builder#readme",
   "keywords": [
@@ -13,7 +13,22 @@
     "agent-skills",
     "codex",
     "godot",
-    "deuklab"
+    "deuklab",
+    "deuk-builder",
+    "agent-flow",
+    "deuk-agent-flow",
+    "deukpack",
+    "deukoffice",
+    "vsix",
+    "godot-enhanced",
+    "build-automation",
+    "build-tools",
+    "ci-cd",
+    "nodejs",
+    "분산빌드",
+    "원격빌드",
+    "득빌더",
+    "득오피스"
   ],
   "license": "MIT",
   "repository": "github:joygram/deuk-builder",

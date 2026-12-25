@@ -4,7 +4,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 
@@ -30,5 +30,14 @@ test("status --json filters secrets and treats refused and malformed workers as 
 		assert.equal(entry.state, expected);
 		if (input === "busy") assert.equal(entry.job, "exec-42");
 		if (input === "denied") assert.equal(entry.status, 401);
+	}
+});
+
+test("npm metadata includes build and companion project search terms", () => {
+	const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
+	const terms = new Set(pkg.keywords);
+	assert.equal(terms.size, pkg.keywords.length);
+	for (const term of ["distributed-build", "agent-flow", "deukpack", "deukoffice", "vsix", "godot-enhanced"]) {
+		assert.ok(terms.has(term), "Missing npm keyword: " + term);
 	}
 });
