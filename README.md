@@ -1,8 +1,8 @@
-<img src="assets/deuki-192.png" width="144" alt="Deuki fitting the last build block">
+<img src="https://raw.githubusercontent.com/joygram/deuk-builder/main/assets/deuki-192.png" width="144" alt="Deuki fitting the last build block">
 
 # DeukBuilder
 
-**English** · [한국어](README.ko.md)
+**English** · [한국어](https://github.com/joygram/deuk-builder/blob/main/README.ko.md)
 
 ## Why DeukBuilder?
 
@@ -14,40 +14,40 @@ Experimental. Designed for small trusted teams that already have build scripts a
 
 > Find two idle Linux workers. Build the debug and release templates from the same commit. Verify both ZIPs. Do not publish.
 
-With the [DeukBuilder skill](skills/deuk-builder/SKILL.md), a coding agent can inspect availability, select compatible machines and use the project adapter to submit jobs. It records worker aliases and job IDs so it can retrieve a disconnected Godot job instead of submitting it twice. Ask for the commit, artifact paths and failed checks. Installing the CLI alone does not intercept commands or grant permission to deploy.
+With the [DeukBuilder skill](https://github.com/joygram/deuk-builder/blob/main/skills/deuk-builder/SKILL.md), a coding agent can inspect availability, select compatible machines and use the project adapter to submit jobs. It records worker aliases and job IDs so it can retrieve a disconnected Godot job instead of submitting it twice. Ask for the commit, artifact paths and failed checks. Installing the CLI alone does not intercept commands or grant permission to deploy.
 
-## Install and try it
+## Install with npm
 
-Quick install from GitHub Releases
-
-```sh
-npm install -g https://github.com/joygram/deuk-builder/releases/download/v1.1.0/deuk-builder-1.1.0.tgz
-```
-
-Download the [npm package](https://github.com/joygram/deuk-builder/releases/download/v1.1.0/deuk-builder-1.1.0.tgz) and run `npm install -g ./deuk-builder-1.1.0.tgz`, or build the package from source below.
-
-Use Git, npm and Node.js 20.12+ in a writable checkout.
+Use Node.js 20.12+ and npm. The package is [deuk-builder](https://www.npmjs.com/package/deuk-builder). The command is `dbuilder`.
 
 ```sh
-git clone https://github.com/joygram/deuk-builder.git
-cd deuk-builder
+npm install -g deuk-builder
 ```
 
-Run **one** installer. Both create a local npm archive under `bin/` and install it globally. They leave worker services untouched.
+### First run
 
-| Platform | Command |
-| --- | --- |
-| Windows PowerShell | `.\install-cli.ps1` |
-| Linux or macOS | `bash install-cli.sh` |
-| Existing package file | `npm install -g ./deuk-builder-1.1.0.tgz` |
+Run these commands in a writable directory.
 
 ```sh
 dbuilder --version
 dbuilder demo
+```
+
+`PASS` means the CLI submitted a job to a temporary loopback worker, retrieved the generated file and verified its contents. No credentials or external machines are needed. To build your own project, follow the worker and project setup below.
+
+### Optional Codex skill
+
+```sh
 dbuilder install-skill
 ```
 
-The [demo](examples/local-demo.mjs) starts a temporary loopback worker, creates a manifest, retrieves it over HTTP and checks the contents. Look for `PASS`. No credentials or external workers are required. The optional last command installs the skill under `$CODEX_HOME/skills` (default `~/.codex/skills`). It refuses to overwrite existing files. Start a new session to discover the skill. Uninstall the CLI with `npm uninstall -g deuk-builder`. Worker services and the skill remain installed separately.
+The skill installs into `~/.codex/skills/deuk-builder` or the skills directory under CODEX_HOME. Existing files are preserved. Start a new session and invoke `$deuk-builder`.
+
+### Source install and removal
+
+For a pinned package archive, see [GitHub Releases](https://github.com/joygram/deuk-builder/releases).
+
+In a [source checkout](https://github.com/joygram/deuk-builder), run `.\install-cli.ps1` on Windows or `bash install-cli.sh` on Linux or macOS. Both scripts pack the local source and install it globally. `npm uninstall -g deuk-builder` removes the CLI and preserves workers and skills.
 
 ## When to use it
 
@@ -82,6 +82,7 @@ The skill helps select compatible workers, pin related jobs, recover disconnecte
 
 | Command | Purpose |
 | --- | --- |
+| `dbuilder run TARGET ALIAS... --dry-run` | Preview eligible workers and commands. Omit `--dry-run` to execute. |
 | `dbuilder list` | List configured aliases |
 | `dbuilder status [alias] --json` | Report state, job ID, platform, architecture, CPU count, free memory and revision where available |
 | `dbuilder dashboard` | Open http://127.0.0.1:8791 in your browser after starting the command |
@@ -95,13 +96,13 @@ Store the private registry at `~/.config/deuk-build-agent/agents.json` or set `B
 On a dedicated Linux or macOS worker run `bash install.sh`. Linux user service installation uses cron. The installer chooses a Tailscale IPv4 address if available, otherwise loopback. For foreground use, provide BUILD_AGENT_TOKEN through your secret manager and run `dbuilder serve`. It defaults to loopback. BUILD_AGENT_HOST overrides the bind address.
 
 - The standalone worker supports the trusted mirror execution protocol used by DeukPack. It does not automatically build arbitrary repositories.
-- For a new project, adapt [the local example](examples/local-demo.mjs) using `serve({ root, build })` from [server.mjs](src/server.mjs). Define how to prepare source, run your build and return results. Use [distribute](src/queue.mjs) in your project client for independent jobs.
+- For a new project, adapt [the local example](https://github.com/joygram/deuk-builder/blob/main/examples/local-demo.mjs) using `serve({ root, build })` from [server.mjs](https://github.com/joygram/deuk-builder/blob/main/src/server.mjs). Define how to prepare source, run your build and return results. Use [distribute](https://github.com/joygram/deuk-builder/blob/main/src/queue.mjs) in your project client for independent jobs.
 - [Godot Enhanced](https://github.com/joygram/godot-enhanced/tree/main/misc/scripts) ships a pinned worker with its own SCons adapter, installer and remote client. Keep its existing service and token. Avoid starting another worker on that port.
 - Each worker accepts one active job. Clients must handle HTTP 409 and recheck availability. Distribution runs in the calling process. A started Godot job can continue after a disconnect. Save the alias and job ID for retrieval. Generic mirror execution has no equivalent job history.
 
 ## Connect a project
 
-Place [deuk-builder.json](examples/deuk-builder.json) in the Git project root. This sample uses the Godot Enhanced adapter. For another project replace its commands with your trusted client. Each target is an array of argument arrays. The CLI starts these clients **locally** without a shell. Your client sends work to the selected worker. A plain compiler command runs locally.
+Place [deuk-builder.json](https://github.com/joygram/deuk-builder/blob/main/examples/deuk-builder.json) in the Git project root. This sample uses the Godot Enhanced adapter. For another project replace its commands with your trusted client. Each target is an array of argument arrays. The CLI starts these clients **locally** without a shell. Your client sends work to the selected worker. A plain compiler command runs locally.
 
 ```json
 {
@@ -130,7 +131,7 @@ Replace aliases with your own. Dry runs query availability without starting clie
 
 Run the same client on your workstation or a [GitHub Actions self-hosted runner](https://docs.github.com/en/actions/concepts/runners/self-hosted-runners). One controller can distribute independent builds, run tests on different platforms and collect verified packages for deployment.
 
-The [manual workflow](examples/github-actions.yml) targets Godot Enhanced. Copy it into that project's `.github/workflows/`. Use a dedicated trusted Linux runner labeled `deuk-builder` with Node, Python 3 and two idle Linux x64 Godot workers in its registry. Both must have access to the commit and SDKs. Run it on trusted main only.
+The [manual workflow](https://github.com/joygram/deuk-builder/blob/main/examples/github-actions.yml) targets Godot Enhanced. Copy it into that project's `.github/workflows/`. Use a dedicated trusted Linux runner labeled `deuk-builder` with Node, Python 3 and two idle Linux x64 Godot workers in its registry. Both must have access to the commit and SDKs. Run it on trusted main only.
 
 1. Discover two idle workers and pin both jobs to the workflow SHA.
 2. Prepare each editor and its C# bindings, then build debug and release web templates concurrently.
@@ -155,8 +156,12 @@ Run `node --test` and `node examples/local-demo.mjs`. To update Godot's pinned s
 
 Agent Flow and DeukOffice are companion tools. Neither is required for a build.
 
+### npm publishing
+
+The [publish workflow](https://github.com/joygram/deuk-builder/blob/main/.github/workflows/publish.yml) checks that a pushed `vX.Y.Z` tag matches the package version, runs the tests and demo, then publishes through npm Trusted Publishing. For validation only, select `dry_run` when starting the workflow manually. GitHub release attachments are managed separately.
+
 ## Built with AI
 
 The maintainer and OpenAI Codex developed DeukBuilder together, from distributed build design and implementation to tests, the coding skill and bilingual documentation. The mascot artwork was adapted from Deuki with AI image generation.
 
-[License](LICENSE.txt)
+[License](https://github.com/joygram/deuk-builder/blob/main/LICENSE.txt)

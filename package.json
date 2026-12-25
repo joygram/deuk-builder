@@ -1,13 +1,46 @@
 {
   "name": "deuk-builder",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Distribute build jobs across trusted machines from a CLI, coding agent or self-hosted runner",
+  "homepage": "https://github.com/joygram/deuk-builder#readme",
+  "keywords": [
+    "distributed-build",
+    "remote-build",
+    "parallel-build",
+    "self-hosted-runner",
+    "github-actions",
+    "ai-agents",
+    "agent-skills",
+    "codex",
+    "godot",
+    "deuklab"
+  ],
   "license": "MIT",
   "repository": "github:joygram/deuk-builder",
   "type": "module",
-  "bin": { "dbuilder": "./cli.mjs", "deuk-agent": "./cli.mjs" },
-  "exports": { "./queue": "./src/queue.mjs", "./server": "./src/server.mjs" },
-  "files": ["cli.mjs", "src/*.mjs", "!src/*.test.mjs", "src/service.sh", "install.sh", "assets/deuki-*.png", "skills/deuk-builder", "examples", "README.ko.md"],
-  "scripts": { "test": "node --test" },
-  "engines": { "node": ">=20.12" }
+  "bin": {
+    "dbuilder": "./cli.mjs",
+    "deuk-agent": "./cli.mjs"
+  },
+  "exports": {
+    "./queue": "./src/queue.mjs",
+    "./server": "./src/server.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "src/*.mjs",
+    "!src/*.test.mjs",
+    "src/service.sh",
+    "install.sh",
+    "assets/deuki-*.png",
+    "skills/deuk-builder",
+    "examples",
+    "README.ko.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
 }
